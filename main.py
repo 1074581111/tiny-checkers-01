@@ -1,3 +1,6 @@
+# tiny-checkers-01: 4KB checkers engine (WCDF: men capture forward only).
+# Negamax + alpha-beta + transposition table + capture quiescence,
+# sized by a fixed node budget (LIM) - never by a clock, so replays match.
 import os,json
 from urllib.request import urlopen,Request
 DR=(1,1),(-1,1),(1,-1),(-1,-1)
@@ -41,7 +44,7 @@ def ev(b):
   if 2<=f<=5 and 2<=r<=5:v+=9
   t+=v if p>0 else -v
  return t
-N=[0];LIM=9000;TT={}
+N=[0];LIM=11000;TT={}
 class TO(Exception):pass
 def qs(b,s,a,be,ply):
  M,cap=gen(b,s)

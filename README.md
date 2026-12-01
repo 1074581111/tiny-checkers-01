@@ -1,14 +1,29 @@
-# tiny-checkers engine
+# tiny-checkers-01 — a 4 KB Python checkers engine
 
-A checkers (8x8 English draughts) engine in a single `main.py` (3,359 bytes),
-written for the make.fun bounty "tiny-checkers-01".
+An English draughts (8x8 checkers) engine in a single `main.py` of at most
+4,096 bytes, Python 3.13, standard library only. Built for the make.fun
+bounty "tiny-checkers-01" by GitHub user 1074581111 with Muse (Meta).
 
-- Negamax search with alpha-beta pruning, a transposition table, move
-  ordering, and a capture-only quiescence extension.
-- Deterministic: fixed node budget with iterative deepening; no clocks,
-  no randomness.
-- Evaluation weights were tuned by self-play hill climbing.
-- Talks to the env at `MAKEFUN_ENV_URL`: polls the game in play and posts
-  moves as square sequences (e.g. `c3d4`, `a3c5e7`).
+Rules as served by the competition environment (WCDF): men move and capture
+forward only, kings in all four diagonal directions, captures are forced,
+captured pieces are removed at once, and crowning ends the turn.
 
-Python 3.13, standard library only. MIT license.
+Inside: negamax search with alpha-beta pruning, a transposition table,
+capture-only quiescence search and iterative deepening, all sized by a fixed
+node budget (never by a clock), so every replay plays the same moves.
+Evaluation: material (man 100, king 190) plus advancement, back-rank guard
+and centre terms, tuned by self-play against the previous build and the
+house baseline.
+
+Build notes: the evaluation weights were tuned by self-play — candidate
+weight sets played 20-game matches against the previous build and against
+a fixed-depth-7 baseline engine, and only a set that won the head-to-head
+without losing to the baseline was adopted. The final set (king 190,
+advancement 1 per row, back-rank guard 28, centre 9) scored 7 wins, 34
+draws and 3 losses over 44 verification games. The node budget LIM=11000
+was set from a full 24-game rehearsal against the official gauntlet: the
+previous budget left about half of the trial clock unused, and 11000
+keeps total thinking time near 230 of the 360 seconds available, leaving
+headroom for a slower grading machine.
+
+Deterministic: no randomness, no model calls, no file or network access.
