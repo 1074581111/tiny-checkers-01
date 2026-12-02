@@ -44,7 +44,7 @@ def ev(b):
   if 2<=f<=5 and 2<=r<=5:v+=9
   t+=v if p>0 else -v
  return t
-N=[0];LIM=11000;TT={}
+N=[0];LIM=11000;TT={};HIST={}
 class TO(Exception):pass
 def qs(b,s,a,be,ply):
  M,cap=gen(b,s)
@@ -59,7 +59,7 @@ def neg(b,s,d,a,be,ply):
  N[0]+=1
  if N[0]>LIM:raise TO
  if d<=0:return qs(b,s,a,be,ply)
- M,_=gen(b,s)
+ M,cap=gen(b,s)
  if not M:return -99999+ply
  k=(bytes([x+2 for x in b]),s);e=TT.get(k);bm=None;a0,be0=a,be
  if e and e[0]>=d:
@@ -69,12 +69,15 @@ def neg(b,s,d,a,be,ply):
   else:be=min(be,val)
   if a>=be:return val
  if bm is not None:M.sort(key=lambda m:0 if m[1]==bm else 1)
+ elif not cap:M.sort(key=lambda m:-HIST.get((m[1][0],m[1][-1]),0))
  v=-10**9;best=None
  for nb,path in M:
   sc=-neg(nb,-s,d-1,-be,-a,ply+1)
   if sc>v:v,best=sc,path
   a=max(a,v)
-  if a>=be:break
+  if a>=be:
+   if not cap:HIST[(path[0],path[-1])]=HIST.get((path[0],path[-1]),0)+d*d
+   break
  if len(TT)>40000:TT.clear()
  TT[k]=(d,v,2 if v<=a0 else(1 if v>=be0 else 0),best)
  return v
@@ -84,11 +87,14 @@ def choose(b,s):
  best=M[0][1];N[0]=0;d=1
  try:
   while d<40:
-   v=-10**9;cur=best
+   v=-10**9;cur=best;scored=[]
    for nb,path in M:
     sc=-neg(nb,-s,d-1,-10**9,10**9,1)
+    scored.append((sc,path))
     if sc>v:v,cur=sc,path
-   best=cur;d+=1
+   best=cur
+   rk={p:x for x,p in scored};M.sort(key=lambda m:-rk.get(m[1],-10**9))
+   d+=1
  except TO:pass
  return best
 def post(p,d):
